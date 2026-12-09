@@ -1,0 +1,33 @@
+---
+- name: CyberRangeCZ Arena Provisioning
+  hosts: all
+  become: true
+  tasks:
+    - name: Verify host connectivity
+      ansible.builtin.ping: {}
+- name: Configure static routes on router
+  hosts: router
+  become: true
+  tasks:
+    - name: Enable IPv4 forwarding
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: '1'
+        sysctl_set: true
+        state: present
+    - name: Add route to subnet-zone-3 (10.20.2.0/24) via 10.250.0.2
+      ansible.builtin.command: ip route replace 10.20.2.0/24 via 10.250.0.2
+      changed_when: true
+- name: Configure static routes on router-2
+  hosts: router-2
+  become: true
+  tasks:
+    - name: Enable IPv4 forwarding
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: '1'
+        sysctl_set: true
+        state: present
+    - name: Add route to subnet-zone (10.20.1.0/24) via 10.250.0.1
+      ansible.builtin.command: ip route replace 10.20.1.0/24 via 10.250.0.1
+      changed_when: true
